@@ -424,6 +424,75 @@ async function initializeCompare() {
 }
 
 
+const THEME_STORAGE_KEY = "site-theme";
+
+function getSavedTheme() {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) || "light";
+  } catch (error) {
+    return "light";
+  }
+}
+
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+
+  const button = document.querySelector("#theme-toggle");
+  if (button) {
+    button.setAttribute("aria-pressed", isDark ? "true" : "false");
+    button.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    button.title = isDark ? "Switch to light mode" : "Switch to dark mode";
+    button.textContent = isDark ? "Light" : "Dark";
+  }
+}
+
+function setTheme(theme) {
+  applyTheme(theme);
+
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch (error) {
+    // The theme still works for this page if storage is unavailable.
+  }
+}
+
+function initializeThemeToggle() {
+  applyTheme(getSavedTheme());
+
+  let button = document.querySelector("#theme-toggle");
+
+  if (!button) {
+    button = document.createElement("button");
+    button.id = "theme-toggle";
+    button.type = "button";
+    button.className = "theme-toggle";
+
+    const header = document.querySelector(".sh");
+    if (header) {
+      header.append(button);
+    } else {
+      document.body.prepend(button);
+    }
+  }
+
+  button.onclick = function () {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    setTheme(nextTheme);
+  };
+
+  applyTheme(getSavedTheme());
+}
+
+initializeThemeToggle();
+
+window.addEventListener("storage", function (event) {
+  if (event.key === THEME_STORAGE_KEY) {
+    applyTheme(event.newValue === "dark" ? "dark" : "light");
+  }
+});
+
+
 const pages = {
   csr: initializeCSR,
   people: initializePeople,

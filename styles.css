@@ -9,6 +9,17 @@
   --head: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
   --body: "Barlow", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 }
+
+:root[data-theme="dark"] {
+  --bg: #111315;
+  --panel: #1b1e22;
+  --ink: #f1f3f5;
+  --muted: #adb4be;
+  --line: #3a4048;
+  --redbull: #ff557f;
+  --celsius: #ff9a4d;
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   min-height: 100vh; display: flex; flex-direction: column;
@@ -28,6 +39,19 @@ h3 { font-size: 1.3rem; }
   background: var(--panel); border-bottom: 1px solid var(--line); padding-block: 0.9rem;
 }
 .st { font-size: 1.5rem; }
+.theme-toggle {
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--ink); }
 .nav ul { list-style: none; display: flex; gap: 1.5rem; flex-wrap: wrap; }
 .nav a { color: var(--muted); text-decoration: none; font-weight: 500; padding: 0.3rem 0; border-bottom: 3px solid transparent; }
 .nav a:hover { color: var(--ink); }
@@ -57,7 +81,15 @@ h3 { font-size: 1.3rem; }
   border: 1px solid var(--ink); border-radius: 3px; padding: 0.35rem 0.95rem; cursor: pointer;
 }
 .fbtn:hover, .factbtn:hover { background: #e4e6ea; }
+:root[data-theme="dark"] .fbtn:hover,
+:root[data-theme="dark"] .factbtn:hover {
+  background: #30353b;
+}
 .fbtn.active { background: var(--ink); color: #fff; }
+:root[data-theme="dark"] .fbtn.active {
+  background: var(--ink);
+  color: #111315;
+}
 .srow { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; }
 .srow input { flex: 1 1 280px; max-width: 420px; font: inherit; background: var(--panel); color: var(--ink); border: 1px solid var(--ink); border-radius: 3px; padding: 0.5rem 0.8rem; }
 .counter { color: var(--muted); }
