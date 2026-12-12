@@ -9,9 +9,9 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-page="csr">
-  <header class="site-header">
-    <div class="site-title">Red Bull vs. Celsius</div>
-    <nav class="site-nav" aria-label="Main Navigation">
+  <header class="sh">
+    <div class="st">Red Bull vs. Celsius</div>
+    <nav class="nav" aria-label="Main Navigation">
       <ul>
         <li><a href="index.html">Home</a></li>
         <li><a href="csr.html" class="active">CSR</a></li>
@@ -21,24 +21,21 @@
       </ul>
     </nav>
   </header>
-  <main class="main-content">
-    <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+  <main class="main">
+    <div id="status" class="status" role="status" aria-live="polite"></div>
     <h1>CSR Claims vs. Records</h1>
-    <section class="page-blocks">
+    <section class="blocks">
       <div class="controls">
-        <div class="filter-row" id="company-filters" role="group" aria-label="Filter by company"></div>
-        <div class="filter-row" id="topic-filters" role="group" aria-label="Filter by topic"></div>
-        <div class="search-row">
-          <input id="fact-search" type="search" placeholder="Search facts, sources, or topics" aria-label="Search facts" />
-          <span id="fact-count" class="counter" aria-live="polite"></span>
+        <div class="frow" id="cf" role="group" aria-label="Filter by company"></div>
+        <div class="frow" id="tf" role="group" aria-label="Filter by topic"></div>
+        <div class="srow">
+          <input id="fsearch" type="search" placeholder="Search facts, sources, or topics" aria-label="Search facts" />
+          <span id="fcount" class="counter" aria-live="polite"></span>
         </div>
       </div>
     </section>
-    <div id="fact-list" class="fact-list"></div>
+    <div id="flist" class="flist"></div>
   </main>
-  <footer class="site-footer">
-    <p>Hidden Genius Project | Fall 2026 — Red Bull vs. Celsius Team</p>
-  </footer>
   <script src="script.js"></script>
 </body>
 </html>

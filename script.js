@@ -1,112 +1,438 @@
-const NAMES = { redbull: "Red Bull", celsius: "Celsius" };
-const TOPICS = ["Economic", "Legal", "Ethical", "Philanthropic", "Environmental"];
-const $ = (s) => document.querySelector(s);
-const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const money = (n) => "$" + n.toFixed(2);
-const banner = $("#status-banner");
+const names = {
+  redbull: "Red Bull",
+  celsius: "Celsius"
+};
 
-async function load(files) {
+const topics = [
+  "Economic",
+  "Legal",
+  "Ethical",
+  "Philanthropic",
+  "Environmental"
+];
+
+const companyOptions = [
+  ["all", "All"],
+  ["redbull", "Red Bull"],
+  ["celsius", "Celsius"]
+];
+
+const topicOptions = [
+  ["all", "All"],
+  ["Economic", "Econ"],
+  ["Legal", "Legal"],
+  ["Ethical", "Eth"],
+  ["Philanthropic", "Phil"],
+  ["Environmental", "Env"]
+];
+
+const banner = document.querySelector("#status");
+
+
+function getElement(selector) {
+  return document.querySelector(selector);
+}
+
+
+function createElement(tagName, className, html) {
+  const element = document.createElement(tagName);
+
+  if (className) {
+    element.className = className;
+  }
+
+  if (html !== null && html !== undefined) {
+    element.innerHTML = html;
+  }
+
+  return element;
+}
+
+
+function escapeText(text) {
+  return String(text).replace(/[&<>\"]+/g, function (character) {
+    const replacements = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      "\"": "&quot;"
+    };
+
+    return replacements[character];
+  });
+}
+
+
+function formatMoney(number) {
+  return "$" + number.toFixed(2);
+}
+
+
+async function loadData(files) {
   banner.textContent = "Loading data…";
+
   try {
-    const out = await Promise.all(files.map(async (f) => {
-      const r = await fetch(f);
-      if (!r.ok) throw new Error(f + " returned " + r.status);
-      return r.json();
-    }));
+    const results = await Promise.all(
+      files.map(async function (fileName) {
+        const response = await fetch(fileName);
+
+        if (!response.ok) {
+          throw new Error(fileName + " returned " + response.status);
+        }
+
+        return response.json();
+      })
+    );
+
     banner.textContent = "";
-    return out;
-  } catch (err) {
-    banner.textContent = "Could not load data (" + err.message + "). Open this site through a local server such as VS Code Live Server, not by double-clicking the file.";
+    return results;
+  } catch (error) {
+    banner.textContent = "Could not load data (" + error.message + "). Open this site through a local server such as VS Code Live Server, not by double-clicking the file.";
     return null;
   }
 }
 
-// Filter button groups: returns a function to read the active value
-function filterGroup(id, options, onChange) {
-  const box = $(id); let value = "all";
-  options.forEach(([val, label]) => {
-    const b = el("button", "filter-btn" + (val === "all" ? " active" : ""), label);
-    b.type = "button";
-    b.setAttribute("aria-pressed", val === "all");
-    b.onclick = () => {
-      value = val;
-      box.querySelectorAll("button").forEach((x) => { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b); });
+
+function createFilterGroup(containerSelector, options, onChange) {
+  const container = getElement(containerSelector);
+  let selectedValue = "all";
+
+  options.forEach(function (option) {
+    const value = option[0];
+    const label = option[1];
+    const button = createElement(
+      "button",
+      "fbtn" + (value === "all" ? " active" : ""),
+      label
+    );
+
+    button.type = "button";
+    button.setAttribute("aria-pressed", value === "all");
+
+    button.onclick = function () {
+      selectedValue = value;
+
+      container.querySelectorAll("button").forEach(function (otherButton) {
+        const isSelected = otherButton === button;
+        otherButton.classList.toggle("active", isSelected);
+        otherButton.setAttribute("aria-pressed", isSelected);
+      });
+
       onChange();
     };
-    box.append(b);
+
+    container.append(button);
   });
-  return () => value;
-}
-const companyOpts = [["all", "All"], ["redbull", "Red Bull"], ["celsius", "Celsius"]];
-const tag = (c) => `<span class="tag ${c}">${NAMES[c] || c}</span>`;
 
-async function initCSR() {
-  const res = await load(["data.json"]); if (!res) return;
-  const [facts] = res, list = $("#fact-list"), count = $("#fact-count"), search = $("#fact-search");
-  const render = () => {
-    const c = getC(), t = getT(), q = search.value.trim().toLowerCase();
-    const shown = facts.filter((f) => (c === "all" || f.company === c) && (t === "all" || f.topic === t) &&
-      (!q || [f.headline, f.detail, f.source, f.topic, f.type].join(" ").toLowerCase().includes(q)));
-    count.textContent = `Showing ${shown.length} of ${facts.length}`;
-    list.innerHTML = "";
-    if (!shown.length) list.append(el("p", "empty", "No facts match. Clear the search or pick a different filter."));
-    shown.forEach((f) => {
-      const row = el("article", "fact " + f.company, `
-        <div class="tags">${tag(f.company)}<span class="tag">${f.topic}</span><span class="tag ${f.type.toLowerCase()}">${f.type}</span><span class="tag">${f.year}</span></div>
-        <h3>${esc(f.headline)}</h3>
-        <p class="detail" hidden>${esc(f.detail)}</p>
-        <p class="source">Source: ${esc(f.source)}</p>`);
-      const b = el("button", "fact-btn", "Show detail"); b.type = "button"; b.setAttribute("aria-expanded", "false");
-      b.onclick = () => { const d = row.querySelector(".detail"); d.hidden = !d.hidden; b.textContent = d.hidden ? "Show detail" : "Hide detail"; b.setAttribute("aria-expanded", !d.hidden); };
-      row.append(b); list.append(row);
-    });
+  return function () {
+    return selectedValue;
   };
-  const getC = filterGroup("#company-filters", companyOpts, render);
-  const getT = filterGroup("#topic-filters", [["all", "All"], ["Economic", "Econ"], ["Legal", "Legal"], ["Ethical", "Eth"], ["Philanthropic", "Phil"], ["Environmental", "Env"]], render);
-  search.addEventListener("input", render); render();
 }
 
-async function initCards(file, makeCard) {
-  const res = await load([file]); if (!res) return;
-  const [items] = res, grid = $("#card-grid");
-  const render = () => { grid.innerHTML = ""; items.filter((i) => getC() === "all" || i.company === getC()).forEach((i) => grid.append(makeCard(i))); };
-  const getC = filterGroup("#company-filters", companyOpts, render); render();
-}
-const initPeople = () => initCards("people.json", (p) => el("article", "card " + p.company, `
-  <div class="avatar ${p.company}" aria-hidden="true">${p.name.split(" ").map((w) => w[0]).join("")}</div>
-  ${tag(p.company)}<h3>${esc(p.name)}</h3><p class="role">${esc(p.role)}</p><p class="since">${esc(p.since)}</p>
-  <p>${esc(p.detail)}</p><p class="source">Source: ${esc(p.source)}</p>`));
-const initProducts = () => initCards("products.json", (p) => el("article", "card " + p.company, `
-  ${tag(p.company)}<h3>${esc(p.name)}</h3><p class="price">${money(p.price)}</p>
-  <p><strong>Key features:</strong> ${esc(p.features)}</p><p><strong>Made / sold:</strong> ${esc(p.origin)}</p>
-  <p><strong>Impact:</strong> ${esc(p.impact)}</p><p class="source">Sources: ${esc(p.source)}</p>`));
 
-async function initCompare() {
-  const res = await load(["data.json", "products.json"]); if (!res) return;
-  const [facts, prods] = res, YEAR = 2026;
-  const founded = { redbull: 1984, celsius: 2004 }, employees = { redbull: 21924, celsius: 1721 };
-  const avg = (c) => { const p = prods.filter((x) => x.company === c); return p.reduce((s, x) => s + x.price, 0) / p.length; };
-  const cr = (c) => { const f = facts.filter((x) => x.company === c); return `${f.filter((x) => x.type === "Claim").length} / ${f.filter((x) => x.type === "Record").length}`; };
-  const topics = (c) => TOPICS.map((t) => `${t.slice(0, 5)}: ${facts.filter((x) => x.company === c && x.topic === t).length}`).join(" · ");
+function createTag(company) {
+  const companyName = names[company] || company;
+  return '<span class="tag ' + company + '">' + companyName + "</span>";
+}
+
+
+async function initializeCSR() {
+  const results = await loadData(["data.json"]);
+
+  if (!results) {
+    return;
+  }
+
+  const facts = results[0];
+  const list = getElement("#flist");
+  const count = getElement("#fcount");
+  const search = getElement("#fsearch");
+
+  function renderFacts() {
+    const selectedCompany = getCompany();
+    const selectedTopic = getTopic();
+    const searchText = search.value.trim().toLowerCase();
+
+    const shownFacts = facts.filter(function (fact) {
+      const matchesCompany =
+        selectedCompany === "all" || fact.company === selectedCompany;
+
+      const matchesTopic =
+        selectedTopic === "all" || fact.topic === selectedTopic;
+
+      const searchableText = [
+        fact.headline,
+        fact.detail,
+        fact.source,
+        fact.topic,
+        fact.type
+      ].join(" ").toLowerCase();
+
+      const matchesSearch =
+        searchText === "" || searchableText.includes(searchText);
+
+      return matchesCompany && matchesTopic && matchesSearch;
+    });
+
+    count.textContent = "Showing " + shownFacts.length + " of " + facts.length;
+    list.innerHTML = "";
+
+    if (shownFacts.length === 0) {
+      const emptyMessage = createElement(
+        "p",
+        "empty",
+        "No facts match. Clear the search or pick a different filter."
+      );
+      list.append(emptyMessage);
+    }
+
+    shownFacts.forEach(function (fact) {
+      const row = createElement("article", "fact " + fact.company, `
+        <div class="tags">
+          ${createTag(fact.company)}
+          <span class="tag">${fact.topic}</span>
+          <span class="tag ${fact.type.toLowerCase()}">${fact.type}</span>
+          <span class="tag">${fact.year}</span>
+        </div>
+        <h3>${escapeText(fact.headline)}</h3>
+        <p class="detail" hidden>${escapeText(fact.detail)}</p>
+        <p class="source">Source: ${escapeText(fact.source)}</p>
+      `);
+
+      const button = createElement("button", "factbtn", "Show detail");
+      button.type = "button";
+      button.setAttribute("aria-expanded", "false");
+
+      button.onclick = function () {
+        const detail = row.querySelector(".detail");
+        detail.hidden = !detail.hidden;
+
+        button.textContent = detail.hidden ? "Show detail" : "Hide detail";
+        button.setAttribute("aria-expanded", !detail.hidden);
+      };
+
+      row.append(button);
+      list.append(row);
+    });
+  }
+
+  const getCompany = createFilterGroup("#cf", companyOptions, renderFacts);
+  const getTopic = createFilterGroup("#tf", topicOptions, renderFacts);
+
+  search.addEventListener("input", renderFacts);
+  renderFacts();
+}
+
+
+async function initializeCards(fileName, createCard) {
+  const results = await loadData([fileName]);
+
+  if (!results) {
+    return;
+  }
+
+  const items = results[0];
+  const grid = getElement("#cgrid");
+
+  function renderCards() {
+    grid.innerHTML = "";
+
+    items.forEach(function (item) {
+      const matchesCompany =
+        getCompany() === "all" || item.company === getCompany();
+
+      if (matchesCompany) {
+        grid.append(createCard(item));
+      }
+    });
+  }
+
+  const getCompany = createFilterGroup("#cf", companyOptions, renderCards);
+  renderCards();
+}
+
+
+function initializePeople() {
+  initializeCards("people.json", function (person) {
+    const initials = person.name
+      .split(" ")
+      .map(function (word) {
+        return word[0];
+      })
+      .join("");
+
+    return createElement("article", "card " + person.company, `
+      <div class="avatar ${person.company}" aria-hidden="true">${initials}</div>
+      ${createTag(person.company)}
+      <h3>${escapeText(person.name)}</h3>
+      <p class="role">${escapeText(person.role)}</p>
+      <p class="since">${escapeText(person.since)}</p>
+      <p>${escapeText(person.detail)}</p>
+      <p class="source">Source: ${escapeText(person.source)}</p>
+    `);
+  });
+}
+
+
+function initializeProducts() {
+  initializeCards("products.json", function (product) {
+    return createElement("article", "card " + product.company, `
+      ${createTag(product.company)}
+      <h3>${escapeText(product.name)}</h3>
+      <p class="price">${formatMoney(product.price)}</p>
+      <p><strong>Key features:</strong> ${escapeText(product.features)}</p>
+      <p><strong>Made / sold:</strong> ${escapeText(product.origin)}</p>
+      <p><strong>Impact:</strong> ${escapeText(product.impact)}</p>
+      <p class="source">Sources: ${escapeText(product.source)}</p>
+    `);
+  });
+}
+
+
+async function initializeCompare() {
+  const results = await loadData(["data.json", "products.json"]);
+
+  if (!results) {
+    return;
+  }
+
+  const facts = results[0];
+  const products = results[1];
+  const year = 2026;
+
+  const founded = {
+    redbull: 1984,
+    celsius: 2004
+  };
+
+  const employees = {
+    redbull: 21924,
+    celsius: 1721
+  };
+
+  function calculateAveragePrice(company) {
+    const companyProducts = products.filter(function (product) {
+      return product.company === company;
+    });
+
+    let total = 0;
+
+    companyProducts.forEach(function (product) {
+      total = total + product.price;
+    });
+
+    return total / companyProducts.length;
+  }
+
+  function countClaimsAndRecords(company) {
+    const companyFacts = facts.filter(function (fact) {
+      return fact.company === company;
+    });
+
+    let claimCount = 0;
+    let recordCount = 0;
+
+    companyFacts.forEach(function (fact) {
+      if (fact.type === "Claim") {
+        claimCount = claimCount + 1;
+      }
+
+      if (fact.type === "Record") {
+        recordCount = recordCount + 1;
+      }
+    });
+
+    return claimCount + " / " + recordCount;
+  }
+
+  function countFactsByTopic(company) {
+    const topicCounts = [];
+
+    topics.forEach(function (topic) {
+      const count = facts.filter(function (fact) {
+        return fact.company === company && fact.topic === topic;
+      }).length;
+
+      topicCounts.push(topic.slice(0, 5) + ": " + count);
+    });
+
+    return topicCounts.join(" · ");
+  }
+
   const rows = [
-    ["Employees", (c) => employees[c].toLocaleString()],
-    ["Years in business", (c) => YEAR - founded[c]],
-    ["Avg product price", (c) => money(avg(c))],
-    ["Claims vs records (claims / records)", cr],
-    ["Facts by topic", topics],
+    ["Employees", function (company) {
+      return employees[company].toLocaleString();
+    }],
+    ["Years in business", function (company) {
+      return year - founded[company];
+    }],
+    ["Avg product price", function (company) {
+      return formatMoney(calculateAveragePrice(company));
+    }],
+    ["Claims vs records (claims / records)", countClaimsAndRecords],
+    ["Facts by topic", countFactsByTopic]
   ];
+
   const extras = [
-    ["Annual revenue", { redbull: "EUR 12.196 billion (2025)", celsius: "Over $1.3 billion" }],
-    ["Caffeine per standard can", { redbull: "80 mg (8.4 fl oz)", celsius: "200 mg (12 fl oz)" }],
-    ["Global reach", { redbull: "178 countries; 13.969 billion cans sold in 2025", celsius: "U.S., expanding internationally via PepsiCo" }],
+    ["Annual revenue", {
+      redbull: "EUR 12.196 billion (2025)",
+      celsius: "Over $1.3 billion"
+    }],
+    ["Caffeine per standard can", {
+      redbull: "80 mg (8.4 fl oz)",
+      celsius: "200 mg (12 fl oz)"
+    }],
+    ["Global reach", {
+      redbull: "178 countries; 13.969 billion cans sold in 2025",
+      celsius: "U.S., expanding internationally via PepsiCo"
+    }]
   ];
-  const body = $("#compare-body");
-  const add = (label, fn, cls) => body.append(el("tr", cls, `<th scope="row">${label}</th><td>${fn("redbull")}</td><td>${fn("celsius")}</td>`));
-  rows.forEach(([l, fn]) => add(l, fn));
-  body.append(el("tr", "group", `<th colspan="3" scope="colgroup">Team extras</th>`));
-  extras.forEach(([l, v]) => add(l, (c) => v[c]));
-  $("#compare-note").textContent = "Extras sources: Red Bull Company Profile; Celsius Executive Management; Celsius Form 10-K/A (SEC.gov); Red Bull Energy Drink Ingredients. Years in business counted from founding to 2026.";
+
+  const body = getElement("#cbody");
+
+  function addRow(label, valueFunction, className) {
+    const row = createElement("tr", className, `
+      <th scope="row">${label}</th>
+      <td>${valueFunction("redbull")}</td>
+      <td>${valueFunction("celsius")}</td>
+    `);
+
+    body.append(row);
+  }
+
+  rows.forEach(function (row) {
+    const label = row[0];
+    const valueFunction = row[1];
+    addRow(label, valueFunction);
+  });
+
+  body.append(createElement("tr", "group", `
+    <th colspan="3" scope="colgroup">Team extras</th>
+  `));
+
+  extras.forEach(function (extra) {
+    const label = extra[0];
+    const values = extra[1];
+
+    addRow(label, function (company) {
+      return values[company];
+    });
+  });
+
+  getElement("#cnote").textContent =
+    "Extras sources: Red Bull Company Profile; Celsius Executive Management; Celsius Form 10-K/A (SEC.gov); Red Bull Energy Drink Ingredients. Years in business counted from founding to 2026.";
 }
 
-({ csr: initCSR, people: initPeople, products: initProducts, compare: initCompare })[document.body.dataset.page]?.();
+
+const pages = {
+  csr: initializeCSR,
+  people: initializePeople,
+  products: initializeProducts,
+  compare: initializeCompare
+};
+
+const currentPage = document.body.dataset.page;
+
+if (pages[currentPage]) {
+  pages[currentPage]();
+}

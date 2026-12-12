@@ -1,12 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Red Bull vs. Celsius — Compare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-    <h1>Hello, World!</h1>
-  <h1>Compare</h1>  
+<body data-page="compare">
+  <header class="sh">
+    <div class="st">Red Bull vs. Celsius</div>
+    <nav class="nav" aria-label="Main Navigation">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="csr.html">CSR</a></li>
+        <li><a href="people.html">People</a></li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="compare.html" class="active">Compare</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="main">
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <h1>Head-to-Head Comparison</h1>
+    <div class="wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Metric</th><th scope="col" class="redbull">Red Bull</th><th scope="col" class="celsius">Celsius</th></tr></thead>
+        <tbody id="cbody"></tbody>
+      </table>
+    </div>
+    <p id="cnote" class="note"></p>
+  </main>
+  <script src="script.js"></script>
 </body>
 </html>
