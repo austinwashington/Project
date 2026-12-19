@@ -29,9 +29,7 @@ const topicOptions = [
 const banner = document.querySelector("#status");
 
 
-function getElement(selector) {
-  return document.querySelector(selector);
-}
+const getElement = (selector) => document.querySelector(selector);
 
 
 function createElement(tagName, className, html) {
@@ -41,7 +39,7 @@ function createElement(tagName, className, html) {
     element.className = className;
   }
 
-  if (html !== null && html !== undefined) {
+  if (html != null) {
     element.innerHTML = html;
   }
 
@@ -49,23 +47,15 @@ function createElement(tagName, className, html) {
 }
 
 
-function escapeText(text) {
-  return String(text).replace(/[&<>\"]+/g, function (character) {
-    const replacements = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      "\"": "&quot;"
-    };
-
-    return replacements[character];
-  });
-}
+const escapeText = (text) =>
+  String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
 
-function formatMoney(number) {
-  return "$" + number.toFixed(2);
-}
+const formatMoney = (number) => "$" + number.toFixed(2);
 
 
 async function loadData(files) {
@@ -73,7 +63,7 @@ async function loadData(files) {
 
   try {
     const results = await Promise.all(
-      files.map(async function (fileName) {
+      files.map(async (fileName) => {
         const response = await fetch(fileName);
 
         if (!response.ok) {
@@ -97,9 +87,7 @@ function createFilterGroup(containerSelector, options, onChange) {
   const container = getElement(containerSelector);
   let selectedValue = "all";
 
-  options.forEach(function (option) {
-    const value = option[0];
-    const label = option[1];
+  options.forEach(([value, label]) => {
     const button = createElement(
       "button",
       "fbtn" + (value === "all" ? " active" : ""),
@@ -109,10 +97,10 @@ function createFilterGroup(containerSelector, options, onChange) {
     button.type = "button";
     button.setAttribute("aria-pressed", value === "all");
 
-    button.onclick = function () {
+    button.onclick = () => {
       selectedValue = value;
 
-      container.querySelectorAll("button").forEach(function (otherButton) {
+      container.querySelectorAll("button").forEach((otherButton) => {
         const isSelected = otherButton === button;
         otherButton.classList.toggle("active", isSelected);
         otherButton.setAttribute("aria-pressed", isSelected);
@@ -124,15 +112,12 @@ function createFilterGroup(containerSelector, options, onChange) {
     container.append(button);
   });
 
-  return function () {
-    return selectedValue;
-  };
+  return () => selectedValue;
 }
 
 
 function createTag(company) {
-  const companyName = names[company] || company;
-  return '<span class="tag ' + company + '">' + companyName + "</span>";
+  return '<span class="tag ' + company + '">' + (names[company] || company) + "</span>";
 }
 
 
@@ -153,7 +138,7 @@ async function initializeCSR() {
     const selectedTopic = getTopic();
     const searchText = search.value.trim().toLowerCase();
 
-    const shownFacts = facts.filter(function (fact) {
+    const shownFacts = facts.filter((fact) => {
       const matchesCompany =
         selectedCompany === "all" || fact.company === selectedCompany;
 
@@ -186,7 +171,7 @@ async function initializeCSR() {
       list.append(emptyMessage);
     }
 
-    shownFacts.forEach(function (fact) {
+    shownFacts.forEach((fact) => {
       const row = createElement("article", "fact " + fact.company, `
         <div class="tags">
           ${createTag(fact.company)}
@@ -203,7 +188,7 @@ async function initializeCSR() {
       button.type = "button";
       button.setAttribute("aria-expanded", "false");
 
-      button.onclick = function () {
+      button.onclick = () => {
         const detail = row.querySelector(".detail");
         detail.hidden = !detail.hidden;
 
@@ -237,11 +222,8 @@ async function initializeCards(fileName, createCard) {
   function renderCards() {
     grid.innerHTML = "";
 
-    items.forEach(function (item) {
-      const matchesCompany =
-        getCompany() === "all" || item.company === getCompany();
-
-      if (matchesCompany) {
+    items.forEach((item) => {
+      if (getCompany() === "all" || item.company === getCompany()) {
         grid.append(createCard(item));
       }
     });
@@ -253,12 +235,10 @@ async function initializeCards(fileName, createCard) {
 
 
 function initializePeople() {
-  initializeCards("people.json", function (person) {
+  initializeCards("people.json", (person) => {
     const initials = person.name
       .split(" ")
-      .map(function (word) {
-        return word[0];
-      })
+      .map((word) => word[0])
       .join("");
 
     return createElement("article", "card " + person.company, `
@@ -275,7 +255,7 @@ function initializePeople() {
 
 
 function initializeProducts() {
-  initializeCards("products.json", function (product) {
+  initializeCards("products.json", (product) => {
     return createElement("article", "card " + product.company, `
       ${createTag(product.company)}
       <h3>${escapeText(product.name)}</h3>
@@ -311,34 +291,26 @@ async function initializeCompare() {
   };
 
   function calculateAveragePrice(company) {
-    const companyProducts = products.filter(function (product) {
-      return product.company === company;
-    });
-
-    let total = 0;
-
-    companyProducts.forEach(function (product) {
-      total = total + product.price;
-    });
-
+    const companyProducts = products.filter(
+      (product) => product.company === company
+    );
+    const total = companyProducts.reduce((sum, product) => sum + product.price, 0);
     return total / companyProducts.length;
   }
 
   function countClaimsAndRecords(company) {
-    const companyFacts = facts.filter(function (fact) {
-      return fact.company === company;
-    });
+    const companyFacts = facts.filter((fact) => fact.company === company);
 
     let claimCount = 0;
     let recordCount = 0;
 
-    companyFacts.forEach(function (fact) {
+    companyFacts.forEach((fact) => {
       if (fact.type === "Claim") {
-        claimCount = claimCount + 1;
+        claimCount++;
       }
 
       if (fact.type === "Record") {
-        recordCount = recordCount + 1;
+        recordCount++;
       }
     });
 
@@ -348,10 +320,10 @@ async function initializeCompare() {
   function countFactsByTopic(company) {
     const topicCounts = [];
 
-    topics.forEach(function (topic) {
-      const count = facts.filter(function (fact) {
-        return fact.company === company && fact.topic === topic;
-      }).length;
+    topics.forEach((topic) => {
+      const count = facts.filter(
+        (fact) => fact.company === company && fact.topic === topic
+      ).length;
 
       topicCounts.push(topic.slice(0, 5) + ": " + count);
     });
@@ -360,15 +332,12 @@ async function initializeCompare() {
   }
 
   const rows = [
-    ["Employees", function (company) {
-      return employees[company].toLocaleString();
-    }],
-    ["Years in business", function (company) {
-      return year - founded[company];
-    }],
-    ["Avg product price", function (company) {
-      return formatMoney(calculateAveragePrice(company));
-    }],
+    ["Employees", (company) => employees[company].toLocaleString()],
+    ["Years in business", (company) => year - founded[company]],
+    [
+      "Avg product price",
+      (company) => formatMoney(calculateAveragePrice(company))
+    ],
     ["Claims vs records (claims / records)", countClaimsAndRecords],
     ["Facts by topic", countFactsByTopic]
   ];
@@ -400,9 +369,7 @@ async function initializeCompare() {
     body.append(row);
   }
 
-  rows.forEach(function (row) {
-    const label = row[0];
-    const valueFunction = row[1];
+  rows.forEach(([label, valueFunction]) => {
     addRow(label, valueFunction);
   });
 
@@ -410,13 +377,8 @@ async function initializeCompare() {
     <th colspan="3" scope="colgroup">Team extras</th>
   `));
 
-  extras.forEach(function (extra) {
-    const label = extra[0];
-    const values = extra[1];
-
-    addRow(label, function (company) {
-      return values[company];
-    });
+  extras.forEach(([label, values]) => {
+    addRow(label, (company) => values[company]);
   });
 
   getElement("#cnote").textContent =
@@ -476,7 +438,7 @@ function initializeThemeToggle() {
     }
   }
 
-  button.onclick = function () {
+  button.onclick = () => {
     const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     setTheme(nextTheme);
   };
@@ -486,7 +448,7 @@ function initializeThemeToggle() {
 
 initializeThemeToggle();
 
-window.addEventListener("storage", function (event) {
+window.addEventListener("storage", (event) => {
   if (event.key === THEME_STORAGE_KEY) {
     applyTheme(event.newValue === "dark" ? "dark" : "light");
   }
